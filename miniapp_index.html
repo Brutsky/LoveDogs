@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Love Dogs · Тбилиси</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- Соединения с сервером данных и хранилищем библиотек открываем заранее: первый запрос карты не ждёт DNS и TLS. -->
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
@@ -5156,13 +5160,30 @@ function hideSplash() {
 // Справочники — ОДНИМ запросом. Было три последовательных: породы, районы, возрасты.
 // На холодном Apps Script каждый стоит несколько сотен миллисекунд, и все три
 // выполнялись до того, как человек мог что-то ввести.
+// Справочники меняются редко, поэтому храним их в браузере и обновляем раз в сутки.
+// Раньше каждый запуск начинался с этого запроса, и он делил сервер с загрузкой карты.
 (async function loadRefData() {
+  const REFS_KEY = 'ld_refs_v1', REFS_TTL = 24 * 60 * 60 * 1000;
+  const applyRefs = (j, fromCache) => {
+    if (!j) return;
+    if (j.breeds && j.breeds.length) COMMON_BREEDS = j.breeds;
+    if (j.ages && j.ages.length) AGE_OPTIONS = j.ages;
+    // Районы города приходят вместе с профилем и точнее общего справочника:
+    // если профиль уже загружен, общий список их не перезаписывает.
+    const haveCityRegions = !fromCache && typeof me !== 'undefined' && me && me.regions && me.regions.length;
+    if (j.regions && j.regions.length && !haveCityRegions) REGIONS_LIST = j.regions;
+  };
+  let box = null;
+  try { box = JSON.parse(localStorage.getItem(REFS_KEY) || 'null'); } catch (e) {}
+  if (box && box.d) applyRefs(box.d, true);
+  if (box && box.t && Date.now() - box.t < REFS_TTL) return;   // свежие — сеть не нужна
+  // Есть вчерашние данные — обновляем после старта карты; данных нет — запрашиваем сразу.
+  if (box && box.d) await new Promise(resolve => setTimeout(resolve, 6000));
   try {
     const r = await fetch(`${API_URL}?type=refs&${initDataQS()}`);
     const j = await r.json();
-    if (j.breeds && j.breeds.length) COMMON_BREEDS = j.breeds;
-    if (j.regions && j.regions.length) REGIONS_LIST = j.regions;
-    if (j.ages && j.ages.length) AGE_OPTIONS = j.ages;
+    applyRefs(j, false);
+    try { localStorage.setItem(REFS_KEY, JSON.stringify({ t: Date.now(), d: { breeds: j.breeds, regions: j.regions, ages: j.ages } })); } catch (e) {}
   } catch (e) { /* останутся значения по умолчанию — форма работает и без справочников */ }
 })();
 
