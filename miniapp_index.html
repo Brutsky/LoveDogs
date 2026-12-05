@@ -216,6 +216,16 @@
     background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center;
     font-size: 24px; }
   .mydog.lost .ava { box-shadow: 0 0 0 2px var(--red); }
+  /* Миниатюра в общем списке собак и в блоке «бирка уже есть». */
+  .dog-ava { width: 54px; height: 54px; border-radius: 13px; flex: 0 0 54px; background: var(--surface-soft);
+    object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .tag-hit { margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--card);
+    border: 1.5px solid var(--paw); }
+  .tag-hit .th-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .tag-hit .th-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+  .tag-hit .th-row .txt { min-width: 0; }
+  .list-count { font-size: 12.5px; color: var(--hint); margin: 0 2px 8px; }
+  .list-count a { color: inherit; font-weight: 600; }
   .edit-row .val.pen input:focus { background: var(--bg); }
   .edit-row .val.err input { border-color: var(--red); background: color-mix(in srgb, var(--red) 8%, var(--card)); }
   .edit-row .field-err { font-size: 12px; color: var(--red); text-align: right; margin-top: 4px; }
@@ -711,6 +721,7 @@
       <div class="fline"><span data-i18n="f_ster">🏥 Только стерилизованные</span>
         <label class="switch"><input type="checkbox" id="donorSter" onchange="renderDogsScreen()"><span class="slider-t"></span></label></div>
     </div>
+    <div id="dogsCount" class="list-count"></div>
     <div id="dogsList"></div>
   </div>
 
@@ -982,7 +993,7 @@ const I18N = {
     ad_pin_req:'Обязательно: без точки пса не найдут на карте',
     ad_hint_st:'Пёс, который живёт в районе. Нужны приметы и точка на карте — по ним его узнают соседи.',
     ad_hint_home:'Твоя собака. Достаточно клички — остальное можно дополнить позже.',
-    ad_hint_home2:'Добавь свою собаку. Достаточно указать только кличку. Остальное можно будет дозаполнить позже, но рекомендую добавить фото (уверен, у тебя есть много красивых), чтобы вас можно было узнать при встрече.',
+    ad_hint_home2:'Добавь свою собаку. Достаточно клички и района. Остальное можно будет дозаполнить позже, но рекомендую добавить фото (уверен, у тебя есть много красивых), чтобы вас можно было узнать при встрече.',
     ad_hint_st2:'Ничья собака из твоего района. Если хочешь найти ей дом — отметь потом в карточке «ищет новый дом», и она попадёт в дайджест по городу. Лучше всего опознаётся по бирке.',
     ad_pin_walk:'📍 Укажи, где вы гуляете',
     ad_req_note:'* — обязательное поле',
@@ -1250,6 +1261,12 @@ const I18N = {
     a_comments:'💬 Комментарии',
     a_addphoto:'📷 Добавить фото',
     d_more:'Показать все данные', d_less:'Скрыть',
+    d_seen:'Видели', d_seen_never:'нет отметок', d_seen_today:'сегодня', d_seen_yday:'вчера',
+    d_ago_d:'{n} дн. назад', d_ago_m:'{n} мес. назад', d_ago_y:'{n} г. назад',
+    th_exact:'Собака с этой биркой уже есть на карте. Открой её карточку и нажми «Собака здесь».',
+    th_similar:'Похожие бирки. Проверь, не та ли это собака:', th_open:'Открыть',
+    ad_err_region:'Выбери район: по нему собаку находят соседи.',
+    ls_count:'Показано {n} из {m}', si_more:'ещё', si_less:'свернуть',
     co_head:'✉️ Связаться с хозяином', co_hint:'Сообщение о «{name}» уйдёт хозяину/опекуну от бота вместе с твоим юзернеймом.',
     co_ph:'Напиши сообщение…', co_send:'Отправить', co_cancel:'Отмена',
     co_sent:'✅ Отправлено! Ждём ответа', co_empty:'Напиши сообщение', co_noowner:'У этой собаки нет хозяина для связи',
@@ -1283,7 +1300,7 @@ const I18N = {
     ad_err_name_st:'მიუთითე ძაღლის სახელი.',
     ad_err_tag_exists:'ასეთი ჟეტონით ძაღლი უკვე არის ბაზაში. გავხსნათ მისი ბარათი?',
     ad_hint_found:'სხვისი ძაღლი, რომელიც აშკარად დაიკარგა: საყელური, მოვლილი, თავად მოვიდა. ვეძებთ მის ნამდვილ პატრონს. თუ ძაღლს ყურში ჟეტონი აქვს — ეს რეგისტრირებული ქუჩის ძაღლია, პატრონი არ ჰყავს: აირჩიე მარცხნივ «ქუჩის».',
-    ad_hint_home2:'დაამატე შენი ძაღლი. საკმარისია მხოლოდ სახელი. დანარჩენი მოგვიანებითაც შეგიძლია შეავსო, მაგრამ გირჩევ ფოტოს დამატებას (დარწმუნებული ვარ, ბევრი ლამაზი გაქვს), რომ შეხვედრისას გიცნობდნენ.',
+    ad_hint_home2:'დაამატე შენი ძაღლი. საკმარისია სახელი და რაიონი. დანარჩენი მოგვიანებითაც შეგიძლია შეავსო, მაგრამ გირჩევ ფოტოს დამატებას (დარწმუნებული ვარ, ბევრი ლამაზი გაქვს), რომ შეხვედრისას გიცნობდნენ.',
     ad_hint_st2:'უპატრონო ძაღლი შენი უბნიდან. თუ გინდა სახლი მოუძებნო — მონიშნე «ეძებს ახალ სახლს», და ის მოხვდება ქალაქის დაიჯესტში. ყველაზე კარგად ჟეტონით იცნობა.',
     ad_pin_walk:'📍 მიუთითე, სად დადიხართ',
     ad_req_note:'* — სავალდებულო ველი',
@@ -1694,6 +1711,12 @@ const I18N = {
     a_comments:'💬 კომენტარები',
     a_addphoto:'📷 ფოტოს დამატება',
     d_more:'ყველა მონაცემი', d_less:'დამალვა',
+    d_seen:'ნანახია', d_seen_never:'აღნიშვნა არ არის', d_seen_today:'დღეს', d_seen_yday:'გუშინ',
+    d_ago_d:'{n} დღის წინ', d_ago_m:'{n} თვის წინ', d_ago_y:'{n} წლის წინ',
+    th_exact:'ამ ჟეტონით ძაღლი უკვე არის რუკაზე. გახსენი მისი ბარათი.',
+    th_similar:'მსგავსი ჟეტონები. შეამოწმე, იგივე ძაღლი ხომ არ არის:', th_open:'გახსნა',
+    ad_err_region:'აირჩიე რაიონი: მეზობლები ძაღლს მისი მიხედვით პოულობენ.',
+    ls_count:'ნაჩვენებია {n} / {m}', si_more:'მეტი', si_less:'აკეცვა',
     co_head:'✉️ პატრონთან დაკავშირება', co_hint:'შეტყობინება «{name}»-ზე გაეგზავნება პატრონს/მეურვეს ბოტისგან შენი იუზერნეიმით.',
     co_ph:'დაწერე შეტყობინება…', co_send:'გაგზავნა', co_cancel:'გაუქმება',
     co_sent:'✅ გაგზავნილია! ველოდებით პასუხს', co_empty:'დაწერე შეტყობინება', co_noowner:'ამ ძაღლს არ ჰყავს პატრონი',
@@ -1727,7 +1750,7 @@ const I18N = {
     ad_err_name_st:'Enter the dog’s name.',
     ad_err_tag_exists:'A dog with this tag is already in the database. Open its card?',
     ad_hint_found:'Someone else’s dog that clearly got lost: collar, well-groomed, came up to you. We will look for its real owner. If the dog has an ear tag, it is a registered street dog with no owner — pick “Street” on the left.',
-    ad_hint_home2:'Add your dog. The name alone is enough. Everything else can be filled in later, but I recommend adding a photo (I am sure you have plenty of nice ones) so people recognise you both when you meet.',
+    ad_hint_home2:'Add your dog. The name and the district are enough. Everything else can be filled in later, but I recommend adding a photo (I am sure you have plenty of nice ones) so people recognise you both when you meet.',
     ad_hint_st2:'A dog with no owner from your area. If you want to find it a home, tick “looking for a new home” and it will go into the weekly city digest. A tag is the most reliable way to identify it.',
     ad_pin_walk:'📍 Mark where you walk',
     ad_req_note:'* — required field',
@@ -2144,6 +2167,12 @@ const I18N = {
     a_comments:'💬 Comments',
     a_addphoto:'📷 Add photo',
     d_more:'Show all details', d_less:'Hide',
+    d_seen:'Last seen', d_seen_never:'no check-ins', d_seen_today:'today', d_seen_yday:'yesterday',
+    d_ago_d:'{n} d ago', d_ago_m:'{n} mo ago', d_ago_y:'{n} y ago',
+    th_exact:'A dog with this tag is already on the map. Open its card and tap “Dog is here”.',
+    th_similar:'Similar tags. Check if this is the same dog:', th_open:'Open',
+    ad_err_region:'Choose a district: neighbours find the dog by it.',
+    ls_count:'Showing {n} of {m}', si_more:'more', si_less:'less',
     co_head:'✉️ Message the owner', co_hint:'Your message about “{name}” will be delivered to the owner/guardian by the bot with your username.',
     co_ph:'Write a message…', co_send:'Send', co_cancel:'Cancel',
     co_sent:'✅ Sent! Fingers crossed for a reply', co_empty:'Write a message', co_noowner:'This dog has no owner to contact',
@@ -2452,6 +2481,7 @@ function renderSubfilters() {
     chip.onclick = () => { subFilter = k; if (activeTab === 'dogs') sharedDogFilter = k; renderSubfilters(); renderLayer(); };
     box.appendChild(chip);
   });
+  centerActiveChip(box);
   document.getElementById('fab').classList.toggle('show', activeScreen === 'map');
   document.getElementById('legendBtn').classList.toggle('show', activeScreen === 'map');
 }
@@ -3025,10 +3055,27 @@ async function shareDog(dogId, name, dog) {
 }
 
 // ================== ЛИСТ ==================
-function openSheet(html) {
-  document.getElementById('sheet').innerHTML = html;
+// keepScroll=true — лист перерисовывает сам себя (форма после выбора точки или фото):
+// человек остаётся там, где был. Во всех остальных случаях лист открывается с начала.
+// Раньше вторая карточка открывалась на прокрутке первой — на кнопках, а не на фото.
+function openSheet(html, keepScroll) {
+  const sh = document.getElementById('sheet');
+  const top = keepScroll ? sh.scrollTop : 0;
+  sh.innerHTML = html;
+  sh.scrollTop = top;
   document.getElementById('sheet-overlay').classList.add('show');
-  document.getElementById('sheet').classList.add('show');
+  sh.classList.add('show');
+}
+// Ставит выбранный фильтр в середину ряда: иначе он уезжает за край экрана,
+// и отфильтрованный список выглядит как полный.
+function centerActiveChip(box) {
+  try {
+    const act = box && box.querySelector('.chip.active');
+    if (!act) return;
+    const a = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (!b.width) return;
+    box.scrollLeft += (a.left - b.left) - (b.width - a.width) / 2;
+  } catch (e) {}
 }
 function closeSheet() {
   document.getElementById('sheet-overlay').classList.remove('show');
@@ -3048,7 +3095,11 @@ function pickOnMap(startLatLng) {
     if (activeScreen !== 'map') showScreen('map');
     document.body.classList.add('picking');
     setTimeout(() => map.invalidateSize(), 60);
-    if (startLatLng) map.setView(startLatLng, Math.max(map.getZoom(), 15));
+    // Точку ставят с точностью до двора. В масштабе всего города это невозможно,
+    // поэтому приближаем: к уже выбранной точке или к месту, на которое человек смотрел.
+    const PICK_MIN_ZOOM = 16;
+    if (startLatLng) map.setView(startLatLng, Math.max(map.getZoom(), PICK_MIN_ZOOM));
+    else if (map.getZoom() < PICK_MIN_ZOOM) map.setView(map.getCenter(), PICK_MIN_ZOOM);
   });
 }
 function confirmMapPick() {
@@ -3085,6 +3136,17 @@ function updCount(el, max) {
   c.classList.toggle('over', len >= max);
 }
 function findDog(id) { return (dataCache.dogs || []).find(d => d.id.toString() === id.toString()); }
+// «Видели: 3 мес. назад» — сколько дней прошло с последней отметки уличной собаки.
+function seenAgoLabel(days) {
+  if (days === null || days === undefined || days === '') return t('d_seen_never');
+  const n = Number(days);
+  if (!isFinite(n) || n < 0) return t('d_seen_never');
+  if (n < 1) return t('d_seen_today');
+  if (n < 2) return t('d_seen_yday');
+  if (n < 60) return t('d_ago_d').replace('{n}', Math.floor(n));
+  if (n < 730) return t('d_ago_m').replace('{n}', Math.floor(n / 30));
+  return t('d_ago_y').replace('{n}', Math.floor(n / 365));
+}
 
 async function openDogCard(d) {
   if (d && d.pending) { setStatus(t('ad_pending'), 2500); return; }   // анкета ещё сохраняется
@@ -3101,7 +3163,13 @@ async function openDogCard(d) {
   // Описание находки и пометка «где собака сейчас» лежат в donorMemo одной строкой.
   const foundInfo = isFound ? splitFoundNote(d.donorMemo) : null;
   // Важное — всегда; второстепенное (только заполненное) — под «показать всё».
+  // Бирка и дата последней отметки — первыми: по бирке собаку опознают, по дате
+  // понимают, можно ли верить точке. Бот показывает обе строки сразу, здесь они
+  // были спрятаны (бирка) или отсутствовали (дата).
   const impRows = [
+    d.tagNumber ? [t('d_tag'), d.tagNumber + (d.tagColor ? ' · ' + d.tagColor : '')] : null,
+    (d.status === 'Уличная' && !isFound && !d.lost)
+      ? [(d.geoStale ? '⚠️ ' : '👀 ') + t('d_seen'), seenAgoLabel(d.geoDays)] : null,
     d.breed ? [t('d_breed'), d.breed] : null,
     d.age ? [t('d_age'), d.age] : null,
     d.sex ? [t('d_sex'), d.sex] : null,
@@ -3112,7 +3180,6 @@ async function openDogCard(d) {
   ].filter(Boolean);
   const extraRows = [
     d.color ? [t('d_color'), d.color] : null,
-    d.tagNumber ? [t('d_tag'), d.tagNumber + (d.tagColor ? ' · ' + d.tagColor : '')] : null,
     d.sterilized ? [t('d_ster'), d.sterilized] : null,
     d.weightKg ? [t('d_weight'), d.weightKg + t('d_kg')] : null,
     d.vaccinated ? [t('d_vacc'), d.vaccinated] : null,
@@ -3750,19 +3817,20 @@ const FOUND_NOTE_MAX = 300;   // как на сервере (FOUND_NOTE_MAX в d
 // Форма «Новая собака»: три случая в одном месте — домашняя, уличная, найденная.
 // Раньше найденную заводили только в боте, а уличную сервер отклонял («добавляй через
 // бота»), хотя фото в форме уже можно было приложить. Теперь все три — здесь.
-//   • ДОМАШНЯЯ — обязательна только кличка. Фото и место прогулки — рядом, всё прочее
+//   • ДОМАШНЯЯ — обязательны кличка и район. Фото и место прогулки — рядом, всё прочее
 //     в раскрывающейся «Дополнить анкету».
-//   • УЛИЧНАЯ — бирка и её цвет первыми (по ним пса узнают надёжнее всего), затем
-//     кличка, заметки, точка; обязательны кличка, точка и фото.
+//   • УЛИЧНАЯ — фото, затем бирка и её цвет (по ним пса узнают надёжнее всего),
+//     кличка, заметки, точка; обязательны фото, кличка и точка.
 //   • НАЙДЕННАЯ — только то, что нашедший реально знает: фото, где собака сейчас,
 //     место находки, описание. Рассылка о находке — отдельным переключателем.
 // Обязательные поля помечены «*», внизу одна сноска — без «необязательно» у каждого поля.
-function openAddDogSheet(draft) {
-  addDogDraft = draft || addDogDraft || { status: 'У владельца' };
+function openAddDogSheet(draft, keepScroll) {
+  addDogDraft = draft || addDogDraft || { status: 'Уличная' };
   const d = addDogDraft;
   const street = d.status === 'Уличная';
   const found = d.status === FOUND_STATUS;
-  const statuses = [['У владельца', t('fd_home')], ['Уличная', t('fd_street')], [FOUND_STATUS, t('fd_found')]];
+  // Порядок типов — как в боте: уличная, домашняя, найденная.
+  const statuses = [['Уличная', t('fd_street')], ['У владельца', t('fd_home')], [FOUND_STATUS, t('fd_found')]];
 
   const fName = `<div class="field"><label>${t('fd_name')}</label>
       <input type="text" id="adName" value="${escapeAttr(d.name || '')}" placeholder="${street ? t('ad_name_st') : t('fd_name_ph')}"></div>`;
@@ -3770,9 +3838,10 @@ function openAddDogSheet(draft) {
   const fTag = `<div class="field"><label>${t('fd_tag')}</label>
       <div class="field-row">
         <input type="text" id="adTagNum" placeholder="${t('fd_tag_ph')}" value="${escapeAttr(d.tagNumber || '')}"
-               onblur="onTagBlur(this)">
+               oninput="onTagInput(this)" onblur="onTagInput(this)">
         <select id="adTagColor" style="max-width:42%">${selOpts(TAG_COLOR_OPTIONS, d.tagColor, t('fd_tagcolor'))}</select>
-      </div></div>`;
+      </div>
+      <div id="adTagHit"></div></div>`;
   const fBreed = `<div class="field"><label>${t('fd_breed')}</label>
       <select id="adBreedSel" onchange="document.getElementById('adBreedManual').style.display = this.value==='__manual__' ? 'block':'none'">
         ${selOpts(COMMON_BREEDS, d.breed, '—')}
@@ -3781,7 +3850,10 @@ function openAddDogSheet(draft) {
       <input type="text" id="adBreedManual" placeholder="${t('fd_breed_ph')}" style="display:${d.breed === '__manual__' ? 'block' : 'none'};margin-top:6px" value="${escapeAttr(d.breedManual || '')}"></div>`;
   const fSex = `<div class="field"><label>${t('fd_sex')}</label><select id="adSex">${selOpts(SEX_OPTIONS, d.sex, '—')}</select></div>`;
   const fAge = `<div class="field"><label>${t('fd_age')}</label><select id="adAge">${ageOptsHtml(d.age, '—')}</select></div>`;
-  const fRegion = REGIONS_LIST.length ? `<div class="field"><label>${t('fd_region')}</label><select id="adRegion">${selOpts(REGIONS_LIST, d.region, '—')}</select></div>` : '';
+  // Район домашней собаки обязателен: без него анкета выпадает из «Кто на районе» и из
+  // рассылок по району. У уличной и найденной район определяется по точке на карте.
+  const regionReq = !street && !found;
+  const fRegion = REGIONS_LIST.length ? `<div class="field"><label>${t('fd_region')}${regionReq ? ' *' : ''}</label><select id="adRegion">${selOpts(REGIONS_LIST, d.region, '—')}</select></div>` : '';
   const fSter = `<div class="field"><label>${t('fd_ster')}</label><select id="adSter">${selOpts(TRISTATE, d.sterilized || t('fd_unknown'))}</select></div>`;
   const fMemo = `<div class="field"><label>${t('fd_notes')}</label><textarea id="adMemo" maxlength="200" oninput="updCount(this,200)" placeholder="${street ? t('ad_memo_home') : t('ad_memo_st')}">${escapeHtml(d.memo || '')}</textarea></div>`;
   const geoNote = d.lat ? `<div class="geo-note">✅ ${Number(d.lat).toFixed(5)}, ${Number(d.lng).toFixed(5)}</div>` : '';
@@ -3828,17 +3900,17 @@ function openAddDogSheet(draft) {
     // подобравший ничью собаку, именно за этим и пришёл. Собаке с биркой отметка
     // недоступна: она уже в муниципальной программе, и пристраивают её официально.
     const seekBlocked = !!(d.tagNumber || '').trim();
-    body = fTag + fName + fMemo + fGeo +
+    // Фото первым во всех трёх типах: форма сама называет его самым важным полем.
+    body = fPhoto + fTag + fName + fMemo + fGeo +
       `<div class="field-row" style="justify-content:space-between;margin:0 0 6px">
          <span style="font-size:14px;font-weight:600">${t('ad_seek')}</span>
          <label class="switch"><input type="checkbox" id="adSeek" ${d.seekingHome && !seekBlocked ? 'checked' : ''}
            ${seekBlocked ? 'disabled' : ''} onchange="onSeekToggle(this)"><span class="slider-t"></span></label>
        </div>
-       <div class="hint" style="margin:0 0 12px">${seekBlocked ? t('ad_seek_tag') : t('ad_seek_hint')}</div>` +
-      more([fColor, fBreed, fSex, fAge, fRegion, fSter].join('')) +
-      '<div style="height:8px"></div>' + fPhoto;
+       <div class="hint" id="adSeekHint" style="margin:0 0 12px">${seekBlocked ? t('ad_seek_tag') : t('ad_seek_hint')}</div>` +
+      more([fColor, fBreed, fSex, fAge, fRegion, fSter].join(''));
   } else {
-    body = fName + fPhoto + fGeo + more([fBreed, fColor, fSex, fAge, fRegion, fSter, fTag, fMemo].join(''));
+    body = fPhoto + fName + fRegion + fGeo + more([fBreed, fColor, fSex, fAge, fSter, fTag, fMemo].join(''));
   }
 
   // Подсказка есть у всех трёх случаев: без неё человек, подобравший ничью собаку,
@@ -3856,7 +3928,8 @@ function openAddDogSheet(draft) {
     <div style="height:6px"></div>
     <button class="pop-btn" id="addDogSaveBtn" onclick="submitAddDog()">${t('fd_save')}</button>
     <div class="hint" style="margin-top:8px">${t('ad_req_note')}</div>
-  `);
+  `, keepScroll);
+  renderTagHit();
 
   document.querySelectorAll('#adStatus .opt').forEach(o => o.onclick = () => {
     // Тип меняет состав формы, поэтому сохраняем введённое и перерисовываем.
@@ -3919,18 +3992,82 @@ function collectAddDogDraft() {
   const sk = document.getElementById('adSeek');
   if (sk) addDogDraft.seekingHome = !!sk.checked && !sk.disabled;
 }
-// Бирку вписали — блокируем «ищет дом» тут же, а не на сохранении.
-function onTagBlur(el) {
-  const had = !!(addDogDraft && (addDogDraft.tagNumber || '').trim());
-  const now = !!el.value.trim();
+// Бирку вписали — блокируем «ищет дом» тут же, а не на сохранении. Форму при этом
+// не перерисовываем: перерисовка сбрасывала фокус с поля, в которое человек перешёл.
+function onTagInput(el) {
+  const sk = document.getElementById('adSeek');
+  if (sk) {
+    const blocked = !!el.value.trim();
+    if (blocked) sk.checked = false;
+    sk.disabled = blocked;
+    const h = document.getElementById('adSeekHint');
+    if (h) h.textContent = blocked ? t('ad_seek_tag') : t('ad_seek_hint');
+  }
   collectAddDogDraft();
-  if (had !== now) openAddDogSheet();
+  renderTagHit();
+}
+// Проверка бирки сразу при вводе. Сервер не примет вторую анкету с той же биркой
+// (ошибка tag_exists) — но человек узнавал об этом после «Сохранить», когда уже
+// заполнил всю форму. Правило совпадения — как на сервере (findDogsByTagQuery_):
+// нормализованный номер, тот же город, от 4 знаков.
+function tagMatches(raw) {
+  const q = normalizeTag(raw);
+  const out = { exact: [], similar: [] };
+  if (q.length < 4) return out;
+  const myCity = (me && me.profile && me.profile.city) || viewerCity || '';
+  (dataCache.dogs || []).forEach(x => {
+    if (x.pending || !x.tagNumber) return;
+    if (myCity && x.city && x.city !== myCity) return;
+    const tg = normalizeTag(x.tagNumber);
+    if (!tg) return;
+    if (tg === q) out.exact.push(x);
+    else if (tg.length >= 4 && (tg.includes(q) || q.includes(tg))) out.similar.push(x);
+  });
+  out.similar = out.similar.slice(0, 3);
+  return out;
+}
+function renderTagHit() {
+  const box = document.getElementById('adTagHit');
+  const inp = document.getElementById('adTagNum');
+  if (!box || !inp) return;
+  if (!addDogDraft || addDogDraft.status !== 'Уличная') { box.innerHTML = ''; box.dataset.sig = ''; return; }
+  const m = tagMatches(inp.value);
+  const list = m.exact.length ? m.exact : m.similar;
+  // Тот же результат не перерисовываем. Поле теряет фокус в момент нажатия на
+  // найденную собаку; перерисовка в этот момент заменяла строку под пальцем, и
+  // нажатие пропадало.
+  const sig = (m.exact.length ? 'e:' : 's:') + list.map(x => x.id).join(',');
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  if (!list.length) { box.innerHTML = ''; return; }
+  const row = x => {
+    const url = photoUrlFromKey(x.photoKey);
+    const sub = ['🔖 ' + x.tagNumber + (x.tagColor ? ' · ' + x.tagColor : ''), x.region].filter(Boolean).map(escapeHtml).join(' · ');
+    return `<div class="th-row tappable" onclick="openTagHit('${x.id}')">
+        ${url ? `<img class="dog-ava" loading="lazy" src="${url}" alt="">` : `<div class="dog-ava">🐕</div>`}
+        <div class="txt" style="flex:1">
+          <div class="list-title">${escapeHtml(x.name || t('pf_noname'))}</div>
+          <div class="list-sub">${sub}</div>
+        </div>
+        <span class="badge brand">${t('th_open')}</span>
+      </div>`;
+  };
+  box.innerHTML = `<div class="tag-hit"><div class="th-title">${m.exact.length ? t('th_exact') : t('th_similar')}</div>${list.map(row).join('')}</div>`;
+}
+// Открывает найденную по бирке собаку. Черновик формы остаётся: если это другая
+// собака, «Добавить» вернёт форму с уже введёнными данными.
+function openTagHit(id) {
+  collectAddDogDraft();
+  const dog = findDog(id);
+  if (dog) openDogCard(dog);
 }
 async function addDogPickGeo() {
   collectAddDogDraft();
+  const top = document.getElementById('sheet').scrollTop;
   const choice = await pickOnMap(addDogDraft.lat ? [addDogDraft.lat, addDogDraft.lng] : null);
   if (choice) { addDogDraft.lat = choice.lat; addDogDraft.lng = choice.lng; }
   openAddDogSheet();
+  document.getElementById('sheet').scrollTop = top;   // возвращаем к кнопке точки
 }
 let addDogSubmitting = false;
 async function submitAddDog() {
@@ -3956,13 +4093,19 @@ async function submitAddDog() {
       return;
     }
   } else {
+    if (street && !d._photoKey) { uiAlert(t('ad_err_photo')); return; }
     if (!d.name || !d.name.trim()) {
       uiAlert(street ? t('ad_err_name_st') : t('ad_err_name'));
       const el = document.getElementById('adName'); if (el) el.focus();
       return;
     }
+    // Район домашней собаки обязателен (в городах, где есть справочник районов).
+    if (!street && REGIONS_LIST.length && !d.region) {
+      uiAlert(t('ad_err_region'));
+      const elR = document.getElementById('adRegion'); if (elR) elR.focus();
+      return;
+    }
     if (street && !d.lat) { uiAlert(t('ad_err_geo')); return; }
-    if (street && !d._photoKey) { uiAlert(t('ad_err_photo')); return; }
   }
 
   let payload;
@@ -4064,6 +4207,7 @@ async function submitAddDog() {
     else if (err === 'photo_required') uiAlert(found ? t('fo_err_photo') : t('ad_err_photo'));
     else if (err === 'note_required') uiAlert(t('fo_err_note'));
     else if (err === 'tagged_dog') uiAlert(t('ad_seek_tag'));
+    else if (err === 'region_required') uiAlert(t('ad_err_region'));
     else if (err === 'where_required') uiAlert(t('fo_err_where'));
     else if (err === 'network') uiAlert(t('ad_err_net'));
     else uiAlert(t('err_fail') + err);
@@ -4101,6 +4245,14 @@ function renderDogSegments() {
     chip.onclick = () => { dogSegment = k; sharedDogFilter = k; renderDogSegments(); renderDogsScreen(); };
     box.appendChild(chip);
   });
+  centerActiveChip(box);
+}
+// Сброс всех условий списка: фильтр, район, поиск.
+function resetDogsList() {
+  dogSegment = 'all'; sharedDogFilter = 'all';
+  document.getElementById('dogSearch').value = '';
+  document.getElementById('dogRegion').value = '';
+  renderDogSegments(); renderDogsScreen();
 }
 function fillRegionFilter() {
   const sel = document.getElementById('dogRegion');
@@ -4145,6 +4297,14 @@ function renderDogsScreen() {
       (tagQ.length >= 4 && normalizeTag(d.tagNumber).includes(tagQ)));
   }
 
+  // Счётчик над списком: сколько собак показано из всех собак города. Когда условие
+  // сужает список, рядом — сброс. Без счётчика отфильтрованный список выглядел полным.
+  const cnt = document.getElementById('dogsCount');
+  if (cnt) {
+    cnt.innerHTML = (filtered.length && filtered.length < scoped.length)
+      ? `${t('ls_count').replace('{n}', filtered.length).replace('{m}', scoped.length)} · <a href="#" onclick="resetDogsList();return false">${t('ls_showall')}</a>`
+      : '';
+  }
   const box = document.getElementById('dogsList');
   const addBtn = dogSegment === 'mine'
     ? `<button class="pop-btn" style="margin-bottom:12px" onclick="openAddDogSheet({status:'У владельца'})">➕ Добавить собаку</button>` : '';
@@ -4184,14 +4344,21 @@ function renderDogsScreen() {
     return tb - ta;
   });
   const statusIco = (st, dg) => st === 'У владельца' ? DOG_ICONS.home : (dg && isFoundDog(dg)) ? DOG_ICONS.found : DOG_ICONS.street;
+  // Фото справа, как в «Моих собаках»: собаку узнают по снимку, а не по кличке.
+  // loading="lazy" — снимки грузятся по мере прокрутки, а не все разом.
+  const thumb = d => {
+    const url = photoUrlFromKey(d.photoKey);
+    return url ? `<img class="dog-ava" loading="lazy" src="${url}" alt="">`
+               : `<div class="dog-ava">${statusIco(d.status, d)}</div>`;
+  };
   box.innerHTML = addBtn + filtered.map(d => `
     <div class="card tappable" onclick="openDogCard(findDog('${d.id}'))">
-      <div class="row-between">
-        <div>
-          <div class="list-title">${d.lost ? '🚨 ' : ''}${escapeHtml(d.name || t('pf_noname'))}</div>
+      <div class="row-between" style="align-items:flex-start;gap:12px">
+        <div style="min-width:0">
+          <div class="list-title">${d.lost ? '🚨 ' : ''}${d.mine ? '💛 ' : ''}${escapeHtml(d.name || t('pf_noname'))}</div>
           <div class="list-sub">${statusIco(d.status, d)} ${escapeHtml(d.status)} · ${escapeHtml(d.breed || t('ls_nobreed'))}${d.region ? ' · ' + escapeHtml(d.region) : (d.city && d.city !== 'Тбилиси' ? ' · ' + escapeHtml(d.city) : '')}</div>
         </div>
-        <div style="font-size:22px">${d.mine ? '💛' : '🐕'}</div>
+        ${thumb(d)}
       </div>
       <div class="badges">
         ${d.seekingHome ? `<span class="badge ok">${t('b_seeking')}</span>` : ''}
@@ -4212,6 +4379,7 @@ const SITTER_SERVICES = {
   ownPlace:    { icon: '🏠', short: () => t('sfm_own_s'),  label: () => t('sfm_own_l'),  hint: () => t('sfm_own_h') },
   withLiving:  { icon: '🛋', short: () => t('sfm_live_s'), label: () => t('sfm_live_l'), hint: () => t('sfm_live_h') }
 };
+const SITTER_BIO_MAX = 600; // как на сервере (SITTER_BIO_MAX в dog_bot.gs)
 let sittersCache = null;   // список активных ситтеров моего города
 let mySitterProfile = null; // моя анкета (даже неактивная) — для формы редактирования
 let sitterFilter = 'all';
@@ -4288,6 +4456,27 @@ function sitterServiceBadges(s) {
     .map(k => `<span class="badge brand">${SITTER_SERVICES[k].icon} ${SITTER_SERVICES[k].label()}</span>`)
     .join('');
 }
+// Длинный рассказ ситтера: сначала начало, полный текст — по «ещё».
+const SITTER_DESC_FOLD = 180;
+function sitterDescHtml(s, i) {
+  const full = (s.desc || '').toString();
+  if (full.length <= SITTER_DESC_FOLD) return escapeHtml(full);
+  let cut = full.slice(0, 160);
+  const sp = cut.lastIndexOf(' ');
+  if (sp > 100) cut = cut.slice(0, sp);
+  return `<span id="sdS-${i}">${escapeHtml(cut)}… <a href="#" style="color:inherit;font-weight:600" onclick="toggleSitterDesc(${i},true);return false">${t('si_more')}</a></span>` +
+         `<span id="sdF-${i}" style="display:none">${escapeHtml(full)} <a href="#" style="color:inherit;font-weight:600" onclick="toggleSitterDesc(${i},false);return false">${t('si_less')}</a></span>`;
+}
+function toggleSitterDesc(i, open) {
+  const s = document.getElementById('sdS-' + i), f = document.getElementById('sdF-' + i);
+  if (s) s.style.display = open ? 'none' : '';
+  if (f) f.style.display = open ? '' : 'none';
+}
+// «Не указано» — служебное значение пустого имени, показывать его людям нельзя.
+function sitterName(s) {
+  const n = (s.name || '').toString().trim();
+  return (n && n !== 'Не указано') ? n : t('si_word');
+}
 function renderSitters(err) {
   renderSitterFilters();
   const selfSlot = document.getElementById('sitterSelfSlot');
@@ -4305,22 +4494,22 @@ function renderSitters(err) {
     box.innerHTML = `<div class="empty"><div class="big">🧑</div>${sitterFilter === 'all' ? t('si_none') : t('si_none_fmt')}</div>`;
     return;
   }
-  box.innerHTML = list.map(s => {
+  box.innerHTML = list.map((s, i) => {
     const rating = s.rating != null ? `⭐ ${s.rating} (${s.ratingCount})` : (s.ratingCount ? `мало оценок (${s.ratingCount})` : t('si_norates'));
     return `<div class="card">
       <div class="row-between">
-        <div class="list-title">${s.self ? '💛 ' : '🙋 '}${escapeHtml(s.name || t('si_word'))}</div>
+        <div class="list-title">${s.self ? '💛 ' : '🙋 '}${escapeHtml(sitterName(s))}</div>
         <span class="badge">${rating}</span>
       </div>
       <div class="badges">${sitterServiceBadges(s)}</div>
-      ${s.desc ? `<div class="list-sub" style="margin-top:6px">${escapeHtml(s.desc)}</div>` : ''}
+      ${s.desc ? `<div class="list-sub" style="margin-top:6px">${sitterDescHtml(s, i)}</div>` : ''}
       ${s.price ? `<div class="list-sub">💰 ${escapeHtml(s.price)}</div>` : ''}
       ${s.phone ? `<div class="list-sub tappable" style="margin-top:4px" onclick="copyToClipboard('${escapeAttr(s.phone)}',t('si_phone'))">📞 ${escapeHtml(s.phone)} <span style="opacity:.5">${t('si_copyhint')}</span></div>` : ''}
       <div class="btn-row" style="margin-top:10px">
         ${s.tg && !s.self ? `<button class="pop-btn" onclick="openTgUser('${escapeAttr(s.tg)}')">${t('si_write')}</button>` : ''}
         ${s.phone ? `<a class="pop-btn secondary" style="text-align:center;text-decoration:none;line-height:1.3" href="tel:${escapeAttr(s.phone)}">${t('si_call')}</a>` : ''}
-        ${!s.self ? `<button class="pop-btn secondary" onclick="openReviewSheet('${s.id}','${escapeAttr(s.name || t('si_word'))}','DogSitter')">${t('ls_rate')}</button>` : ''}
-        ${s.ratingCount ? `<button class="pop-btn secondary small" onclick="showReviews('DogSitter','${s.id}','${escapeAttr(s.name || '')}')">${t('ls_reviews')}</button>` : ''}
+        ${!s.self ? `<button class="pop-btn secondary" onclick="openReviewSheet('${s.id}','${escapeAttr(sitterName(s))}','DogSitter')">${t('ls_rate')}</button>` : ''}
+        ${s.ratingCount ? `<button class="pop-btn secondary small" onclick="showReviews('DogSitter','${s.id}','${escapeAttr(sitterName(s))}')">${t('ls_reviews')}</button>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -4343,11 +4532,13 @@ function openBecomeSitterSheet(isEdit) {
       <div style="background:var(--card);border-radius:12px;padding:4px 12px">${svcToggles}</div>
     </div>
     <div class="field"><label>${t('sf_about')}</label>
-      <textarea id="sitBio" maxlength="300" oninput="updCount(this,300)" placeholder="${t('sf_about_ph')}">${escapeHtml(cur.desc || '')}</textarea></div>
+      <textarea id="sitBio" maxlength="${SITTER_BIO_MAX}" oninput="updCount(this,SITTER_BIO_MAX)" placeholder="${t('sf_about_ph')}">${escapeHtml(cur.desc || '')}</textarea></div>
     <div class="field"><label>${t('sf_phone')}</label><input type="tel" id="sitPhone" value="${escapeAttr(cur.phone || (me && me.profile && me.profile.tel !== 'Не указан' ? me.profile.tel : '') || '')}" placeholder="+995…"></div>
     <div class="field"><label>${t('sf_price')}</label><input type="text" id="sitPrice" value="${escapeAttr(cur.price || '')}" placeholder="${t('sf_price_ph')}"></div>
     <button class="pop-btn" onclick="submitBecomeSitter()">${isEdit ? t('sf_save') : t('sf_publish')}</button>
   `);
+  // Счётчик виден сразу: человек знает предел до того, как текст обрежется.
+  updCount(document.getElementById('sitBio'), SITTER_BIO_MAX);
 }
 async function submitBecomeSitter() {
   const nameEl = document.getElementById('sitName');
@@ -4634,7 +4825,7 @@ document.getElementById('fab').onclick = () => {
   // На слое собак «Добавить» — сразу форма «Новая собака»: выбор домашняя / уличная /
   // найденная живёт в самой форме, отдельный экран-развилка был лишним тапом.
   // Недописанный черновик сохраняется — случайно закрыл, открыл снова, всё на месте.
-  if (activeTab === 'dogs') { openAddDogSheet(addDogDraft || { status: 'У владельца' }); return; }
+  if (activeTab === 'dogs') { openAddDogSheet(addDogDraft || { status: 'Уличная' }); return; }
   const typeOpts = Object.keys(PLACE_TYPES).map(tk =>
     `<option value="${tk}" ${(subFilter !== 'all' && subFilter === tk) ? 'selected' : ''}>${PLACE_TYPES[tk].icon} ${PLACE_TYPES[tk].label()}</option>`).join('');
   openSheet(`
@@ -5232,7 +5423,7 @@ async function pickDogPhotoForForm() {
   if (!key) return;
   addDogDraft._photoKey = key;
   haptic();
-  openAddDogSheet(addDogDraft);
+  openAddDogSheet(addDogDraft, true);
 }
 
 // Кнопка в карточке собаки.
@@ -5318,7 +5509,16 @@ function hideSplash() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('layer') === 'lost') { activeTab = 'dogs'; subFilter = 'lost'; sharedDogFilter = 'lost'; }
     if (params.get('layer') === 'found') { activeTab = 'dogs'; subFilter = 'found'; sharedDogFilter = 'found'; }
+    // Кнопка «Места» в боте открывает сразу слой мест.
+    if (params.get('layer') === 'places') {
+      activeTab = 'places'; subFilter = 'all';
+      document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('active', x.dataset.k === 'places'));
+    }
     if (params.get('screen')) showScreen(params.get('screen'));
+    // Кнопка «Поиск по бирке» в боте открывает список собак с курсором в поиске.
+    if (params.get('focus') === 'search') {
+      setTimeout(() => { const el = document.getElementById('dogSearch'); if (el) el.focus(); }, 500);
+    }
   } catch (e) {}
 })();
 
